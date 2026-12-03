@@ -34,6 +34,7 @@ Camera frames, draft photos, editor state and GIF frames stay in browser memory 
 ```bash
 npm test
 npm run check
+npm run check:policies
 npm run build
 npm audit
 ```
@@ -71,3 +72,9 @@ The existing Arcade Classic file is `public/fonts/arcadeclassic.ttf`, with its l
 - **A like does not increase again:** the server stores one like per browser/note and returns the existing count on repeated requests.
 - **Camera unavailable:** use localhost or the deployed HTTPS origin, allow camera access, check device availability, or use Upload Photos. No microphone permission is requested.
 - **Print/share unavailable:** allow print popups or use the existing PNG download/manual social upload fallback. Native file sharing depends on the browser/device.
+
+## Public policy information
+
+Visitor policies are at `/privacy`, `/terms` and `/cookies`. Their public operator name, operating country, monitored contact and revision date come from `src/config/publicSite.json`. Complete these real details before publishing; `npm run build` checks them first and rejects missing/example contact information. The validation is a deployment check, not a certification of legal compliance or mailbox delivery.
+
+The storage notice uses one acknowledgement button because there are no optional cookies. Its reset button does not reload the editor, erase drafts, clear the photo ownership cookie or delete submitted content. See [the policy and privacy-request deployment notes](DEPLOYMENT.md#public-policies-and-privacy-requests) for moderation/deletion commands and launch verification.

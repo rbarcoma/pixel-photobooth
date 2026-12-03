@@ -1,0 +1,61 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {createElement} from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {LayoutPreview} from '../src/components/LayoutPreview';
+import {getComposition} from '../src/lib/compositor';
+import {createDraft,plainLayouts,memeLayouts,getLayoutInfo} from '../src/lib/types';
+
+test('every Plain preview displays the full photo count using portraits',()=>{
+ for(const layout of plainLayouts){
+  const markup=renderToStaticMarkup(createElement(LayoutPreview,{layout:layout.id,kind:'plain',maxHeight:220}));
+  assert.equal((markup.match(/<img /g)??[]).length,layout.count,layout.id);
+  assert.ok(!markup.includes('/assets/memes/'),layout.id);
+  assert.equal((markup.match(/\/assets\/portraits\//g)??[]).length,layout.count,layout.id);
+ }
+});
+test('Plain compositions are portrait and every photo fits inside the frame',()=>{
+ for(const layout of plainLayouts){
+  const composition=getComposition(layout.id);
+  assert.ok(composition.height>composition.width,layout.id);
+  assert.equal(composition.frameRects.length,layout.count,layout.id);
+  for(const rect of composition.frameRects){
+   assert.ok(rect.x>=0&&rect.y>=0);
+   assert.ok(rect.x+rect.w<=composition.width);
+   assert.ok(rect.y+rect.h<=composition.footerY);
+  }
+ }
+});
+test('the six-photo grid retains six capture slots in two columns and three rows',()=>{
+ const layout=getLayoutInfo('plain-3x2');
+ assert.equal(layout.count,6);assert.equal(layout.cols,2);assert.equal(layout.rows,3);
+ assert.equal(createDraft('plain','plain-3x2').shots.length,6);
+ const composition=getComposition('plain-3x2');
+ assert.equal(new Set(composition.frameRects.map(rect=>rect.x)).size,2);
+ assert.equal(new Set(composition.frameRects.map(rect=>rect.y)).size,3);
+});
+
+test('Meme previews show every photo/meme pair for 2x2, 3x2 and 4x2',()=>{
+ for(const layout of memeLayouts){
+  const markup=renderToStaticMarkup(createElement(LayoutPreview,{layout:layout.id,kind:'meme',maxHeight:230}));
+  assert.equal((markup.match(/<img /g)??[]).length,layout.rows*2,layout.id);
+  assert.equal((markup.match(/class="layout-preview-photo meme-cell"/g)??[]).length,layout.rows,layout.id);
+  assert.ok(markup.includes(`${layout.count} photos and ${layout.count} meme reactions`),layout.id);
+ }
+});
+test('Meme exports are portrait with the requested rows and exactly two aligned columns',()=>{
+ for(const layout of memeLayouts){
+  const composition=getComposition(layout.id);
+  assert.ok(composition.height>composition.width,layout.id);
+  assert.equal(composition.frameRects.length,layout.rows);
+  assert.equal(composition.memeRects.length,layout.rows);
+  assert.equal(new Set(composition.frameRects.map(rect=>rect.y)).size,layout.rows);
+  assert.equal(new Set([...composition.frameRects,...composition.memeRects].map(rect=>rect.x)).size,2);
+  for(let i=0;i<layout.rows;i++){
+   const photo=composition.frameRects[i],meme=composition.memeRects[i];
+   assert.equal(photo.y,meme.y);assert.equal(photo.h,meme.h);assert.equal(photo.w,meme.w);
+   assert.ok(photo.x+photo.w<meme.x);assert.ok(meme.x+meme.w<composition.width);
+   assert.ok(photo.y+photo.h<=composition.footerY);
+  }
+ }
+});

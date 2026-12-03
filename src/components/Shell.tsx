@@ -2,6 +2,7 @@ import {useEffect,useState,type ReactNode} from 'react';
 import {Link,NavLink,useLocation} from 'react-router-dom';
 import {ArrowUpRight,Menu,X} from 'reicon-react';
 import {SocialLinks} from './SocialLinks';
+import {acknowledgeStorageNotice,hasStorageAcknowledgement,STORAGE_NOTICE_EVENT} from '../lib/storageNotice';
 
 const routes=[['/','Home'],['/how-it-works','How it works'],['/layouts','Layouts'],['/gallery','Gallery'],['/feedback','Feedback']];
 export function Logo(){return <Link to="/" className="logo" aria-label="Pixel Booth home"><img className="logo-wordmark" src="/assets/branding/pixbooth-logo.png" alt="PIXBOOTH" width="240" height="44"/></Link>}
@@ -12,10 +13,10 @@ export function Header(){
 }
 export function Footer(){return <footer className="footer"><div className="container footer-main"><div className="footer-brand"><Logo/><p>A cozy little corner of the internet to capture faces, create memories, and keep the fun forever.</p><SocialLinks/></div><div className="footer-col"><h4>Explore</h4><Link to="/how-it-works">How it works</Link><Link to="/layouts">All layouts</Link><Link to="/gallery">Community gallery</Link><Link to="/feedback">Leave feedback</Link></div><div className="footer-col"><h4>Studio</h4><Link to="/layouts/plain">Plain booth</Link><Link to="/layouts/meme">Meme booth</Link><Link to="/layouts">Coming soon</Link></div><div className="footer-col"><h4>The Important Stuff</h4><Link to="/privacy">Privacy policy</Link><Link to="/terms">Terms of use</Link><Link to="/cookies">Cookie policy</Link></div></div><div className="container footer-bottom"><span>© {new Date().getFullYear()} Pixel Booth.</span></div></footer>}
 export function CookieBanner(){
- const [visible,setVisible]=useState(()=>!localStorage.getItem('pixel-booth-cookie-choice'));
- const choose=(value:'essential'|'preferences')=>{localStorage.setItem('pixel-booth-cookie-choice',value);setVisible(false);};
+ const [visible,setVisible]=useState(()=>!hasStorageAcknowledgement());
+ useEffect(()=>{const show=()=>setVisible(true);window.addEventListener(STORAGE_NOTICE_EVENT,show);return()=>window.removeEventListener(STORAGE_NOTICE_EVENT,show);},[]);
  if(!visible)return null;
- return <div className="cookie-banner" role="dialog" aria-label="Browser storage notice"><div><strong>Just a tiny cookie note!</strong><p>We use essential storage for your preferences, photo ownership and feedback likes. No advertising or analytics cookies are configured in this starter project. <Link to="/cookies">Read our cookie policy</Link>.</p></div><div className="cookie-actions"><button className="btn btn-ghost btn-small" onClick={()=>choose('essential')}>Essential only</button><button className="btn btn-primary btn-small" onClick={()=>choose('preferences')}>Allow preferences</button></div></div>;
+ return <section className="cookie-banner" aria-label="Essential storage notice"><div><strong>A little note about storage</strong><p>We use an essential cookie for photo ownership and feedback interactions, plus local storage to remember this notice. No optional analytics or advertising cookies. <Link to="/cookies">Read the cookie policy</Link>.</p></div><div className="cookie-actions"><button type="button" className="btn btn-primary btn-small" onClick={()=>{acknowledgeStorageNotice();setVisible(false);}}>Got it</button></div></section>;
 }
 export function PageBanner({eyebrow,title,description,children}: {eyebrow?:string;title:string;description:string;children?:ReactNode}){
  return <div className="page-banner"><div className="container">{eyebrow&&<div className="eyebrow">{eyebrow}</div>}<h1>{title}</h1><p>{description}</p>{children}</div></div>;

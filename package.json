@@ -11,7 +11,7 @@
     "start": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --import tsx server/index.ts",
     "preview": "vite preview --host 0.0.0.0",
     "check": "tsc --noEmit",
-    "prebuild": "node scripts/prepare-assets.mjs",
+    "prebuild": "npm run check:policies && node scripts/prepare-assets.mjs",
     "postbuild": "node scripts/check-font.mjs",
     "check:font": "node scripts/check-font.mjs",
     "stickers:minecraft": "node --import tsx scripts/download-minecraft.ts",
@@ -24,7 +24,8 @@
     "moderate": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --import tsx scripts/moderate.ts",
     "test": "node --import tsx --test tests/*.test.ts",
     "test:server": "node --import tsx tests/preview-server.ts",
-    "smoke": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --import tsx scripts/smoke.ts"
+    "smoke": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --import tsx scripts/smoke.ts",
+    "check:policies": "node --import tsx scripts/check-policies.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.0",

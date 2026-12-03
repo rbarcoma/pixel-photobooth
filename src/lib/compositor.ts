@@ -8,8 +8,8 @@ export function getComposition(layout:BoothLayout):Composition{
  const isMeme=layout.startsWith('meme-');
  const isStrip=!isMeme&&info.cols===1;
  const margin=isStrip?39:42, gap=isStrip?19:23, header=margin, footer=isStrip?105:128;
- const cellW=isStrip?360:isMeme?365:info.cols===3?315:415;
- const cellH=isStrip?292:isMeme?305:info.cols===3?335:385;
+ const cellW=isStrip?360:isMeme?365:415;
+ const cellH=isStrip?292:isMeme?410:520;
  const cols=isMeme?2:info.cols;
  const width=margin*2+cols*cellW+(cols-1)*gap;
  const height=header+info.rows*cellH+(info.rows-1)*gap+footer;

@@ -336,3 +336,65 @@ button svg, .btn svg { flex-shrink: 0; }
 @keyframes confirmation-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) { .export-confirmation[open] { animation: none; } }
 @media (max-width: 560px) { .export-confirmation-content { padding: 26px 20px 20px; } .export-confirmation h2 { font-size: 23px; } }
+
+/* Plain layout cards show each complete composition in one compact row. */
+.layout-preview-composition { position: relative; display: block; padding: 0; min-width: 0; }
+.layout-preview-composition > .layout-preview-photo { position: absolute; aspect-ratio: auto; min-height: 0; border: 0; }
+.layout-preview-composition > .layout-preview-footer { position: absolute; left: 0; right: 0; text-align: center; }
+.plain-layout-picker { padding-top: 46px; padding-bottom: 60px; }
+.layout-pick-grid.layout-pick-plain {
+ grid-template-columns: repeat(5, minmax(174px, 1fr)); gap: 16px;
+ overflow-x: auto; padding: 8px 5px 18px; align-items: stretch;
+}
+.layout-pick-plain .pick-card { display: flex; flex-direction: column; min-width: 0; }
+.layout-pick-plain .pick-card-demo { height: 256px; flex-shrink: 0; padding: 18px 14px; }
+.layout-pick-plain .layout-preview { max-height: none; transform: none; }
+.layout-pick-plain .pick-card-label { flex: 1; padding: 16px 13px; gap: 8px; align-items: flex-start; }
+.layout-pick-plain .pick-card h3 { font-size: 18px; margin: 7px 0; }
+.layout-pick-plain .pick-card p { font-family: var(--body); font-size: 12px; font-weight: 400; line-height: 1.6; }
+.layout-pick-plain .pick-arrow { width: 27px; height: 27px; margin-top: 4px; }
+.layout-pick-plain .pick-arrow svg { width: 16px; }
+@media (max-width: 560px) {
+ .plain-layout-picker { padding-top: 32px; }
+ .layout-pick-grid.layout-pick-plain { grid-template-columns: repeat(5, 174px); gap: 12px; scroll-snap-type: x proximity; }
+ .layout-pick-plain .pick-card { scroll-snap-align: start; }
+}
+
+/* Visitor-facing policies: readable sections, clear storage details and contacts. */
+.legal-main { min-width: 0; }
+.legal-summary { padding: 24px; margin-bottom: 20px; background: #fff2f6; border: 1px solid #efdce5; border-left: 4px solid #df95b3; border-radius: 12px; }
+.legal-summary p { margin: 9px 0 12px; font-size: 16px; line-height: 1.8; color: #66556e; }
+.legal-summary a, .legal-contact a, .legal-contact-shortcut, .legal-outline a, .submission-policy a { color: #a05b82; text-decoration: underline; text-underline-offset: 3px; }
+.legal-summary > a { font-size: 13px; font-weight: 700; }
+.legal-contact-shortcut { display: inline-block; margin-top: 20px; font-size: 12px; }
+.legal-outline { padding: 15px 18px; border: 1px solid #eee2e8; border-radius: 10px; background: white; margin-bottom: 30px; font-size: 14px; }
+.legal-outline summary { cursor: pointer; font-weight: 700; color: #66556e; }
+.legal-outline nav { display: grid; gap: 10px; padding-top: 16px; }
+.legal-article section, .legal-contact { scroll-margin-top: 120px; }
+.legal-article h2 { font-size: 20px; line-height: 1.5; }
+.legal-article p, .legal-article li { font-size: 14px; line-height: 1.9; }
+.legal-storage-table { max-width: 100%; overflow-x: auto; margin: 0 0 32px; background: #fff; border: 1px solid #ecdee6; border-radius: 12px; }
+.legal-storage-table table { border-collapse: collapse; width: 100%; min-width: 510px; text-align: left; font-size: 13px; }
+.legal-storage-table caption { text-align: left; padding: 16px; font-weight: 700; color: #66556e; }
+.legal-storage-table th, .legal-storage-table td { vertical-align: top; padding: 14px; border-top: 1px solid #eee3e9; }
+.legal-storage-table thead { background: #fff4f8; }
+.legal-storage-table tbody th { width: 34%; font-weight: 400; }
+.legal-storage-table code { overflow-wrap: anywhere; font-size: 12px; }
+.legal-storage-table small { display: block; margin-top: 8px; color: #938198; }
+.legal-storage-controls, .legal-contact { padding: 24px; margin-top: 28px; background: #fff; border: 1px solid #eddee7; border-radius: 12px; }
+.legal-storage-controls h2, .legal-contact h2 { font-size: 20px; margin: 10px 0 12px; }
+.legal-storage-controls p, .legal-contact p { font-size: 14px; color: #827287; }
+.legal-contact .legal-email { display: inline-block; margin: 0 0 12px; font-weight: 700; overflow-wrap: anywhere; }
+.legal-last { line-height: 1.9; }
+.submission-policy { font-size: 12px; line-height: 1.7; color: #89758c; }
+@media (max-width: 560px) {
+ .legal-summary, .legal-contact, .legal-storage-controls { padding: 20px; }
+ .legal-aside nav { gap: 10px; }
+ .legal-aside nav a { padding-block: 8px; }
+ .legal-article h2 { font-size: 18px; }
+ .legal-article section, .legal-contact { scroll-margin-top: 95px; }
+}
+
+/* Fit every Meme row into its preview using the same geometry as the export. */
+.layout-pick-grid:not(.layout-pick-plain) .pick-card-demo { height: 270px; padding: 16px; }
+.layout-pick-grid:not(.layout-pick-plain) .layout-preview-composition { max-height: none; transform: none; }

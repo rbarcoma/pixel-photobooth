@@ -28,8 +28,8 @@ export const plainLayouts:LayoutInfo[] = [
   {id:'plain-2',label:'2 strips',description:'Two sweet snapshots, one classic strip.',count:2,rows:2,cols:1},
   {id:'plain-3',label:'3 strips',description:'The original booth feeling.',count:3,rows:3,cols:1},
   {id:'plain-4',label:'4 strips',description:'Four little moments together.',count:4,rows:4,cols:1},
-  {id:'plain-2x2',label:'2 × 2',description:'Four photos in a tidy square.',count:4,rows:2,cols:2},
-  {id:'plain-3x2',label:'3 × 2',description:'Six photos in a playful grid.',count:6,rows:2,cols:3}
+  {id:'plain-2x2',label:'2 × 2',description:'Four photos in a portrait frame.',count:4,rows:2,cols:2},
+  {id:'plain-3x2',label:'3 × 2',description:'Six photos, two columns of memories.',count:6,rows:3,cols:2}
 ];
 export const memeLayouts:LayoutInfo[] = [
   {id:'meme-2x2',label:'2 × 2',description:'2 photos + 2 meme reactions.',count:2,rows:2,cols:2},

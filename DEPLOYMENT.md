@@ -265,7 +265,7 @@ API_PROXY_TARGET=http://127.0.0.1:3101 npm run dev:web -- --port 5180 --host 127
 
 Open `http://127.0.0.1:5180/tests/browser.html`. This harness runs the existing components with a simulated camera, test-only Blob transport, and simulated print/share/device-download actions. It verifies camera/editor flows and actual client API integration while keeping test content isolated. Its test-only credentials are not production secrets. `tests/` is excluded from Vercel uploads and no test entry is part of `dist`.
 
-Physical camera, print/share UI, true cloud persistence and cold starts, deployment protection, provider permissions, HTTPS behavior, cron execution, and redeploy persistence must still be verified on the real deployment. Keep the existing operator/privacy/retention information current for your actual service; the policy pages remain operator templates.
+Physical camera, print/share UI, true cloud persistence and cold starts, deployment protection, provider permissions, HTTPS behavior, cron execution, and redeploy persistence must still be verified on the real deployment. Keep the existing operator/privacy/retention information current for your actual service; the visitor-facing policies and public operator contact must match your deployed service.
 
 ## References
 
@@ -276,3 +276,31 @@ Physical camera, print/share UI, true cloud persistence and cold starts, deploym
 - [Neon serverless driver and SQL transactions](https://neon.com/docs/serverless/serverless-driver)
 - [Vercel environment-variable CLI](https://vercel.com/docs/cli/env)
 - [Securing Vercel Cron Jobs](https://vercel.com/docs/cron-jobs/manage-cron-jobs#securing-cron-jobs)
+
+
+## Public policies and privacy requests
+
+Before publication, fill the public operator details in `src/config/publicSite.json`:
+
+- `operatorName`: the person or organization responsible for the service.
+- `country`: the country of operation used by the Terms.
+- `privacyEmail`: a monitored address for support, privacy requests and content reports.
+- `instagramUrl`: optional alternative contact, only if the operator monitors it for requests.
+- `policyUpdatedAt`: the real policy revision date (`YYYY-MM-DD`).
+
+These values are intentionally public. Do not put credentials or private identifiers in this file. `npm run check:policies` validates the contact configuration and runs before production builds; it rejects blank operator/country details, missing contact channels and example email domains. Validation does not verify mailbox delivery or certify legal compliance.
+
+Read `/privacy`, `/terms` and `/cookies` on the intended HTTPS deployment. Confirm that the named operator and contact are correct, and that hosting providers, data locations and backup practices are consistent with what you operate. The policies describe persistent public content until removal, no automatic publication expiry, one-hour unfinished upload authorization, and scheduled maintenance for expired uploads and security counters. Configure the maintenance cron and monitor failures; a build does not run maintenance or verify cloud deletion.
+
+The storage notice is informational because no optional cookies are enabled: “Got it” acknowledges essential storage. Do not add analytics, advertising or optional storage without updating disclosures and implementing any required consent controls before those features run. Resetting the notice clears only `pixel-booth-cookie-choice`, never the signed ownership cookie or submitted content.
+
+Monitor the published contact. For removal requests, locate the gallery/feedback reference, verify the request proportionately, and use the existing administrator commands:
+
+```bash
+npm run moderate -- https://YOUR-SITE delete-photo PHOTO_ID
+npm run moderate -- https://YOUR-SITE delete-note FEEDBACK_ID
+```
+
+Keep `ADMIN_API_TOKEN` server-side. Never ask visitors to post identification in the public feedback wall. Confirm that removed content is hidden, follow up on pending storage deletion, and respond within applicable legal timeframes. Public downloads, screenshots, external posts and provider recovery copies cannot necessarily be recalled by deleting a gallery entry.
+
+Review basis: [NPC right to be informed](https://privacy.gov.ph/the-right-to-be-informed/), [Philippine Data Privacy Act](https://privacy.gov.ph/Data-Privacy-Act/), and [NPC complaint information](https://privacy.gov.ph/filing-a-complaint/). Apply the requirements of the operator's actual jurisdiction and any mandatory visitor protections.
