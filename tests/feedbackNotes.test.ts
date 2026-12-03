@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {FeedbackNotes} from '../src/components/FeedbackNotes';
+import {getFeedbackScroll} from '../src/lib/feedbackScroll';
 import type {FeedbackRecord} from '../src/lib/types';
 
 const note=(id:string,message:string):FeedbackRecord=>({
@@ -16,9 +17,26 @@ test('feedback displays exactly one card and one like button per saved note',()=
   const markup=render(items);
   assert.equal((markup.match(/class="review-note"/g)??[]).length,items.length);
   assert.equal((markup.match(/title="Like this comment"/g)??[]).length,items.length);
+  assert.equal((markup.match(/<button/g)??[]).length,items.length);
   for(const item of items){
    // Check the visible message, excluding its tooltip attribute.
    assert.equal(markup.split(`>“${item.message}”</p>`).length-1,1);
+  }
+ }
+});
+
+test('side-scrolling wraps each original card outside the viewport without clones',()=>{
+ for(const viewport of [375,1440]){
+  for(const count of [1,3,10]){
+   const width=325,scroll=getFeedbackScroll(viewport,width,count);
+   assert.equal(scroll.start,viewport);
+   assert.ok(scroll.end+width<0,'the card leaves the viewport before restarting');
+   const speed=(scroll.start-scroll.end)/scroll.duration;
+   assert.equal(speed,28);
+   for(let index=0;index<count;index++){
+    assert.equal(scroll.start+speed*scroll.delay(index),index*(width+25));
+   }
+   assert.ok(scroll.start-scroll.end>=count*(width+25),'all original cards fit in one lap');
   }
  }
 });
