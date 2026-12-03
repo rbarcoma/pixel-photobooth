@@ -1,11 +1,11 @@
 import {Link} from 'react-router-dom';
-import {ArrowRight,ArrowUpRight,Camera,Download,MousePointer2,Palette,Sticker,Upload} from 'lucide-react';
+import {ArrowRight,ArrowUpRight,Camera,Download,Pointer,Palette,Sticker,Upload} from 'reicon-react';
 import {SectionTitle} from '../components/Shell';
 import {LayoutPreview} from '../components/LayoutPreview';
 import {assets} from '../generated/assets';
 import HeroPhotoStrips from '../components/HeroPhotoStrips';
 
-const steps=[{icon:MousePointer2,title:'Pick your vibe',text:'Choose a classic strip or make faces next to funny memes.'},{icon:Camera,title:'Strike a pose',text:'Smile for the camera, or upload your favorite snapshots.'},{icon:Palette,title:'Make it yours',text:'Add pixel stickers, a fun filter, cute words and frame colors.'},{icon:Download,title:'Keep the magic',text:'Download, print, share or add it to the gallery.'}];
+const steps=[{icon:Pointer,title:'Pick your vibe',text:'Choose a classic strip or make faces next to funny memes.'},{icon:Camera,title:'Strike a pose',text:'Smile for the camera, or upload your favorite snapshots.'},{icon:Palette,title:'Make it yours',text:'Add pixel stickers, a fun filter, cute words and frame colors.'},{icon:Download,title:'Keep the magic',text:'Download, print, share or add it to the gallery.'}];
 export default function Landing(){return <>
  <section className="hero"><div className="container hero-grid"><div className="hero-copy"><h1>Little moments.<br/><span>Big smiles.</span></h1><p>A tiny pixel-perfect photobooth for big happy memories. Snap some pics, add adorable stickers, and make every moment yours.</p><div className="hero-buttons"><Link to="/layouts" className="btn btn-primary btn-large" style={{ fontFamily: 'var(--pixel)' }}><Camera size={19} /> Start taking photos <ArrowRight size={18}/></Link><Link to="/how-it-works" className="btn btn-outline btn-large" style={{ fontFamily: 'var(--pixel)' }}>How it works <ArrowUpRight size={18}/></Link></div><div className="hero-trust"><span>No sign-up. Just smiles and memories.</span></div></div><HeroPhotoStrips/></div></section>
  <section className="section-section steps-section container" id="how"><SectionTitle eyebrow="SO SIMPLE, SO CUTE" title="Your booth, your rules" description="Four little steps to a whole lot of happiness."/><div className="step-grid">{steps.map((step,i)=><div key={step.title} className="step-card"><div className="step-icon"><step.icon size={24}/></div><span className="step-number">0{i+1} / 04</span><h3>{step.title}</h3><p>{step.text}</p></div>)}</div></section>

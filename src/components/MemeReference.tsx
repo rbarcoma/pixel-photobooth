@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {Image as ImageIcon} from 'lucide-react';
+import {Image as ImageIcon} from 'reicon-react';
 import {assets} from '../generated/assets';
 import {Modal} from './Shell';
 

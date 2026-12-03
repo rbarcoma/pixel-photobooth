@@ -1,6 +1,6 @@
 import {useEffect,useState,type ReactNode} from 'react';
 import {Link,NavLink,useLocation} from 'react-router-dom';
-import {ArrowUpRight,Menu,X} from 'lucide-react';
+import {ArrowUpRight,Menu,X} from 'reicon-react';
 import {SocialLinks} from './SocialLinks';
 
 const routes=[['/','Home'],['/how-it-works','How it works'],['/layouts','Layouts'],['/gallery','Gallery'],['/feedback','Feedback']];

@@ -18,7 +18,7 @@ export default function StickerPicker({onAdd,selectedSrc}:StickerPickerProps){
   return()=>{active=false;};
  },[]);
  return <>
-  <h3>Pixel stickers </h3>
+  <h3 className="editor-panel-title">Pixel stickers </h3>
   <p className="panel-caption">Tap to add. Then drag the sticker anywhere on your photo.</p>
   <div className="meme-categories sticker-categories" role="group" aria-label="Sticker categories">
    {stickerCategories.map(item=><button type="button" key={item} className={category===item?'active':''} aria-pressed={category===item} onClick={()=>setCategory(item)}>{item}</button>)}

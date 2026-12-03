@@ -1,5 +1,5 @@
 import {useEffect,useLayoutEffect,useRef,useState,type PointerEvent as ReactPointerEvent,type RefObject} from 'react';
-import {Maximize2,Pencil,RotateCw,Trash2} from 'lucide-react';
+import {Maximize2,PenLine,RotateRight,Trash2} from 'reicon-react';
 import {getComposition,getStickerRect,identifyOverlay,loadImage} from '../lib/compositor';
 import type {Draft,StickerOverlay} from '../lib/types';
 
@@ -101,8 +101,8 @@ export default function StickerCanvas({canvasRef,draft,selectedId,onSelect,onCha
   {selected&&loadedSrc===selected.src&&size.width>0&&<div className="sticker-control-layer" style={{width:size.width,height:size.height}}>
    <div className="sticker-selection" style={{left:center.x,top:center.y,width,height,transform:`translate(-50%, -50%) rotate(${selected.rotation}deg)`}}/>
    <div className="sticker-toolbar" role="group" aria-label="Selected sticker controls" style={{left:toolbarX,top:toolbarY}}>
-    <button type="button" className="sticker-action" title="Edit sticker" aria-label="Edit sticker" aria-expanded={editing} aria-controls="sticker-inline-editor" onClick={()=>setEditing(value=>!value)}><Pencil size={16}/></button>
-    <button type="button" className="sticker-action" title="Rotate sticker: drag or tap" aria-label="Rotate sticker" onPointerDown={event=>startControl(event,'rotate')} onClick={()=>{if(skipClick.current){skipClick.current=false;return;}change({rotation:normalizeAngle(selected.rotation+15)});}} onKeyDown={event=>{if(['ArrowLeft','ArrowDown','ArrowRight','ArrowUp'].includes(event.key)){event.preventDefault();change({rotation:normalizeAngle(selected.rotation+(['ArrowLeft','ArrowDown'].includes(event.key)?-5:5))});}}}><RotateCw size={16}/></button>
+    <button type="button" className="sticker-action" title="Edit sticker" aria-label="Edit sticker" aria-expanded={editing} aria-controls="sticker-inline-editor" onClick={()=>setEditing(value=>!value)}><PenLine size={16}/></button>
+    <button type="button" className="sticker-action" title="Rotate sticker: drag or tap" aria-label="Rotate sticker" onPointerDown={event=>startControl(event,'rotate')} onClick={()=>{if(skipClick.current){skipClick.current=false;return;}change({rotation:normalizeAngle(selected.rotation+15)});}} onKeyDown={event=>{if(['ArrowLeft','ArrowDown','ArrowRight','ArrowUp'].includes(event.key)){event.preventDefault();change({rotation:normalizeAngle(selected.rotation+(['ArrowLeft','ArrowDown'].includes(event.key)?-5:5))});}}}><RotateRight size={16}/></button>
     <button type="button" className="sticker-action sticker-delete" title="Delete sticker" aria-label="Delete sticker" onClick={onDelete}><Trash2 size={16}/></button>
    </div>
    <div className="sticker-resize-handle" style={{left:clamp(center.x+(width*Math.cos(angle)-height*Math.sin(angle))/2,22,size.width-22),top:clamp(center.y+(width*Math.sin(angle)+height*Math.cos(angle))/2,22,size.height-22)}}>

@@ -1,5 +1,5 @@
 import {Link} from 'react-router-dom';
-import {Cookie,FileText,ShieldCheck} from 'lucide-react';
+import {Cookie,FileText,ShieldCheck} from 'reicon-react';
 import {PageBanner} from '../components/Shell';
 
 type Section={title:string;paragraphs?:string[];bullets?:string[]};
