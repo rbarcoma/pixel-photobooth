@@ -30,6 +30,6 @@ export function LayoutPreview({layout,kind,color='#ffd7e5',className='',maxHeigh
    renderPhoto(rect,meme?memePhotos[index*2]:`/assets/plain-previews/${plainPhotos[index]}`,`photo-${index}`),
    meme?renderPhoto(composition.memeRects[index],memePhotos[index*2+1],`meme-${index}`,true):null,
   ])}
-  <div className="layout-preview-footer" style={{top:`${(composition.footerY+24)/composition.height*100}%`}}>good times</div>
+  <div className="layout-preview-footer" style={{top:`${(composition.footerY+(layout==='plain-3x2'?50:24))/composition.height*100}%`}}>good times</div>
  </div>;
 }
