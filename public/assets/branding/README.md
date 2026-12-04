@@ -10,4 +10,4 @@ Final edit prompt:
 
 ## Browser tab icon
 
-`pixbooth-tab-logo.png` is the user-supplied logo, copied unchanged. `pixbooth-tab-rounded.svg` embeds that image inside a white rounded square with transparent corners. The SVG is self-contained so the tab icon does not need to fetch another image. `index.html` selects this rounded version.
+`pixbooth-tab-logo.png` is the user-supplied logo, copied unchanged. `pixbooth-tab-rounded.svg` embeds that image inside a white rounded square with transparent corners. The SVG is self-contained so the tab icon does not need to fetch another image. This is the previous tab icon. The current tab icon is `pix-p-logo.png`, the user-supplied pixel P logo copied unchanged; `index.html` selects this PNG.
