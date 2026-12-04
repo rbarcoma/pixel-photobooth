@@ -2,17 +2,28 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
+import {existsSync,readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import {LayoutPreview} from '../src/components/LayoutPreview';
 import {getComposition} from '../src/lib/compositor';
 import {createDraft,plainLayouts,memeLayouts,getLayoutInfo} from '../src/lib/types';
 
-test('every Plain preview displays the full photo count using portraits',()=>{
+test('Plain previews use all 19 supplied images exactly once across their photo slots',()=>{
+ const sources:string[]=[];
  for(const layout of plainLayouts){
   const markup=renderToStaticMarkup(createElement(LayoutPreview,{layout:layout.id,kind:'plain',maxHeight:220}));
   assert.equal((markup.match(/<img /g)??[]).length,layout.count,layout.id);
   assert.ok(!markup.includes('/assets/memes/'),layout.id);
-  assert.equal((markup.match(/\/assets\/portraits\//g)??[]).length,layout.count,layout.id);
+  const images=Array.from(markup.matchAll(/<img src="([^"]+)"/g),match=>match[1]);
+  assert.equal(images.length,layout.count,layout.id);
+  for(const image of images){
+   assert.ok(image.startsWith('/assets/plain-previews/'),layout.id);
+   assert.ok(existsSync(`public${image}`),image);
+  }
+  sources.push(...images);
  }
+ assert.equal(sources.length,19);
+ assert.equal(new Set(sources).size,19);
 });
 test('Plain compositions are portrait and every photo fits inside the frame',()=>{
  for(const layout of plainLayouts){
@@ -42,6 +53,21 @@ test('Meme previews show every photo/meme pair for 2x2, 3x2 and 4x2',()=>{
   assert.equal((markup.match(/class="layout-preview-photo meme-cell"/g)??[]).length,layout.rows,layout.id);
   assert.ok(markup.includes(`${layout.count} photos and ${layout.count} meme reactions`),layout.id);
  }
+});
+test('all 18 Meme preview slots use distinct images from the existing collection',()=>{
+ const sources:string[]=[],hashes:string[]=[];
+ for(const layout of memeLayouts){
+  const markup=renderToStaticMarkup(createElement(LayoutPreview,{layout:layout.id,kind:'meme',maxHeight:230}));
+  const images=Array.from(markup.matchAll(/<img src="([^"]+)"/g),match=>match[1]);
+  for(const image of images){
+   assert.ok(image.startsWith('/assets/memes/'),image);
+   hashes.push(createHash('sha256').update(readFileSync(`public${image}`)).digest('hex'));
+  }
+  sources.push(...images);
+ }
+ assert.equal(sources.length,18);
+ assert.equal(new Set(sources).size,18);
+ assert.equal(new Set(hashes).size,18);
 });
 test('Meme exports are portrait with the requested rows and exactly two aligned columns',()=>{
  for(const layout of memeLayouts){
