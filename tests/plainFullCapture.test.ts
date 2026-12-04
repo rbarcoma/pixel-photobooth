@@ -20,7 +20,12 @@ class RecordingCanvas {
 class CaptureImage {
  width=960;height=720;naturalWidth=960;naturalHeight=720;
  onload:(()=>void)|null=null;
- set src(_value:string){queueMicrotask(()=>this.onload?.());}
+ set src(value:string){
+  if(value.startsWith('square-meme-')){this.width=this.naturalWidth=600;this.height=this.naturalHeight=600;}
+  if(value.startsWith('portrait-meme-')){this.width=this.naturalWidth=600;this.height=this.naturalHeight=900;}
+  if(value.startsWith('wide-meme-')){this.width=this.naturalWidth=1200;this.height=this.naturalHeight=600;}
+  queueMicrotask(()=>this.onload?.());
+ }
 }
 async function withCaptureCanvas(run:(temporary:RecordingCanvas[])=>Promise<void>){
  const oldDocument=Object.getOwnPropertyDescriptor(globalThis,'document');
@@ -38,28 +43,40 @@ async function withCaptureCanvas(run:(temporary:RecordingCanvas[])=>Promise<void
 }
 const near=(actual:number,expected:number)=>assert.ok(Math.abs(actual-expected)<1e-8,`${actual} !== ${expected}`);
 
-const gridLayouts=[{id:'plain-2x2',count:4,height:838},{id:'plain-3x2',count:6,height:1202}] as const;
+const gridLayouts=[
+ {id:'plain-2x2',count:4,width:937,height:838},
+ {id:'plain-3x2',count:6,width:937,height:1202},
+ {id:'meme-2x2',count:2,width:837,height:763},
+ {id:'meme-3x2',count:3,width:837,height:1060},
+ {id:'meme-4x2',count:4,width:837,height:1356},
+] as const;
+function filledDraft(layout:typeof gridLayouts[number]){
+ const draft=createDraft(layout.id.startsWith('meme-')?'meme':'plain',layout.id);
+ draft.shots=draft.shots.map((_,index)=>`full-capture-fixture-${index}`);
+ if(draft.kind==='meme')draft.memeImages=draft.shots.map((_,index)=>`full-capture-meme-fixture-${index}`);
+ return draft;
+}
 
-test('all filters preserve the full 4:3 capture in both Plain grids',async()=>{
+test('all filters preserve full 4:3 captures in Plain grids and every Meme size',async()=>{
  await withCaptureCanvas(async temporary=>{
   for(const layout of gridLayouts){
-   const draft=createDraft('plain',layout.id);
-   draft.shots=draft.shots.map((_,index)=>`full-capture-fixture-${index}`);
+   const draft=filledDraft(layout);
    const composition=getComposition(draft.layout);
+   const rectangles=draft.kind==='meme'?composition.frameRects.flatMap((rect,index)=>[rect,composition.memeRects[index]]):composition.frameRects;
    for(const filter of filters){
     draft.filter=filter.id;temporary.length=0;
     const canvas=new RecordingCanvas();
     await renderComposition(canvas as unknown as HTMLCanvasElement,draft);
-    assert.equal(canvas.width,937);assert.equal(canvas.height,layout.height);
-    assert.equal(canvas.context.images.length,layout.count,filter.id);
+    assert.equal(canvas.width,layout.width);assert.equal(canvas.height,layout.height);
+    assert.equal(canvas.context.images.length,rectangles.length,filter.id);
     canvas.context.images.forEach((image,index)=>{
-     const rect=composition.frameRects[index];
+     const rect=rectangles[index];
      // An uncropped source occupies exactly its slot: no overdraw, stretching or clipped edges.
      near(image.x,rect.x);near(image.y,rect.y);near(image.w,rect.w);near(image.h,rect.h);
      near(image.source.width/image.source.height,rect.w/rect.h);
     });
     if(filter.id==='pixel'){
-     assert.equal(temporary.length,layout.count);
+     assert.equal(temporary.length,rectangles.length);
      for(const tiny of temporary){
       const image=tiny.context.images[0];
       near(image.x,0);near(image.y,0);near(image.w,tiny.width);near(image.h,tiny.height);
@@ -74,8 +91,7 @@ test('all filters preserve the full 4:3 capture in both Plain grids',async()=>{
 test('caption and date have separate space below the photos and obey their visibility toggles',async()=>{
  await withCaptureCanvas(async()=>{
   for(const layout of gridLayouts){
-   const draft=createDraft('plain',layout.id);
-   draft.shots=draft.shots.map((_,index)=>`full-capture-fixture-${index}`);
+   const draft=filledDraft(layout);
    draft.caption='a little moment, forever yours';
    draft.dateTaken='2026-12-04T04:00:00Z';
    const composition=getComposition(draft.layout);
@@ -93,6 +109,32 @@ test('caption and date have separate space below the photos and obey their visib
     assert.equal(texts.some(text=>text.text===draft.caption),showCaption);
     assert.equal(texts.some(text=>text.text==='DEC 04, 2026'),showDate);
     if(showCaption&&showDate)assert.ok(texts[1].y-texts[0].y>=42);
+   }
+  }
+ });
+});
+
+test('square, portrait and wide meme reactions fill the same photo frame without stretching under every filter',async()=>{
+ await withCaptureCanvas(async temporary=>{
+  const draft=filledDraft(gridLayouts[4]);
+  draft.memeImages=['square-meme-1','portrait-meme-1','wide-meme-1','portrait-meme-2'];
+  const composition=getComposition(draft.layout);
+  for(const filter of filters){
+   draft.filter=filter.id;temporary.length=0;
+   const canvas=new RecordingCanvas();
+   await renderComposition(canvas as unknown as HTMLCanvasElement,draft);
+   for(let index=0;index<draft.memeImages.length;index++){
+    const pixel=filter.id==='pixel';
+    const target=pixel?temporary[index*2+1]:canvas;
+    const rect=pixel?{x:0,y:0,w:target.width,h:target.height}:composition.memeRects[index];
+    const image=target.context.images[pixel?0:index*2+1];
+    assert.ok(image.x<=rect.x+1e-8&&image.y<=rect.y+1e-8);
+    assert.ok(image.x+image.w>=rect.x+rect.w-1e-8);
+    assert.ok(image.y+image.h>=rect.y+rect.h-1e-8);
+    near(image.w/image.h,image.source.width/image.source.height);
+    near(Math.min(image.w/rect.w,image.h/rect.h),1);
+    near(image.x+image.w/2,rect.x+rect.w/2);
+    near(image.y+image.h/2,rect.y+rect.h/2);
    }
   }
  });

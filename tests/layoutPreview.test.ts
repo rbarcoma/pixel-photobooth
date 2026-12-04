@@ -75,6 +75,7 @@ test('Meme previews show every photo/meme pair for 2x2, 3x2 and 4x2',()=>{
   const markup=renderToStaticMarkup(createElement(LayoutPreview,{layout:layout.id,kind:'meme',maxHeight:230}));
   assert.equal((markup.match(/<img /g)??[]).length,layout.rows*2,layout.id);
   assert.equal((markup.match(/class="layout-preview-photo meme-cell"/g)??[]).length,layout.rows,layout.id);
+  assert.ok(!markup.includes('object-fit:contain'),layout.id);
   assert.ok(markup.includes(`${layout.count} photos and ${layout.count} meme reactions`),layout.id);
  }
 });
@@ -93,10 +94,14 @@ test('all 18 Meme preview slots use distinct images from the existing collection
  assert.equal(new Set(sources).size,18);
  assert.equal(new Set(hashes).size,18);
 });
-test('Meme exports are portrait with the requested rows and exactly two aligned columns',()=>{
+test('Meme exports use full 4:3 cells, the requested rows and compact caption/date footers',()=>{
+ const heights={'meme-2x2':763,'meme-3x2':1060,'meme-4x2':1356};
  for(const layout of memeLayouts){
   const composition=getComposition(layout.id);
-  assert.ok(composition.height>composition.width,layout.id);
+  assert.equal(composition.width,837);
+  assert.equal(composition.height,heights[layout.id as keyof typeof heights]);
+  assert.equal(composition.height-composition.footerY,150);
+  assert.ok(layout.rows===2?composition.width>composition.height:composition.height>composition.width,layout.id);
   assert.equal(composition.frameRects.length,layout.rows);
   assert.equal(composition.memeRects.length,layout.rows);
   assert.equal(new Set(composition.frameRects.map(rect=>rect.y)).size,layout.rows);
@@ -104,8 +109,10 @@ test('Meme exports are portrait with the requested rows and exactly two aligned 
   for(let i=0;i<layout.rows;i++){
    const photo=composition.frameRects[i],meme=composition.memeRects[i];
    assert.equal(photo.y,meme.y);assert.equal(photo.h,meme.h);assert.equal(photo.w,meme.w);
+   assert.equal(photo.w/photo.h,4/3);
    assert.ok(photo.x+photo.w<meme.x);assert.ok(meme.x+meme.w<composition.width);
    assert.ok(photo.y+photo.h<=composition.footerY);
+   assert.ok(meme.y+meme.h<=composition.footerY);
   }
  }
 });

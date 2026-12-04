@@ -3,15 +3,16 @@ import {DEFAULT_CAPTION,getLayoutInfo} from './types';
 import {BODY_FONT_FAMILY,loadBodyFont} from './fonts';
 
 export interface Composition {width:number;height:number;frameRects:{x:number;y:number;w:number;h:number}[];memeRects:{x:number;y:number;w:number;h:number}[];footerY:number;}
-export const isFullCaptureLayout=(layout:BoothLayout)=>layout==='plain-2x2'||layout==='plain-3x2';
+export const isFullCaptureLayout=(layout:BoothLayout)=>layout==='plain-2x2'||layout==='plain-3x2'||layout.startsWith('meme-');
+export const hasCompactFooter=(layout:BoothLayout)=>layout==='plain-2x2'||layout.startsWith('meme-');
 export function getComposition(layout:BoothLayout):Composition{
  const info=getLayoutInfo(layout);
  const isMeme=layout.startsWith('meme-');
  const isStrip=!isMeme&&info.cols===1;
  const fullCapture=isFullCaptureLayout(layout);
- const margin=isStrip?39:42, gap=isStrip?19:23, header=margin, footer=layout==='plain-2x2'?150:fullCapture?180:isStrip?105:128;
+ const margin=isStrip?39:42, gap=isStrip?19:23, header=margin, footer=hasCompactFooter(layout)?150:fullCapture?180:isStrip?105:128;
  const cellW=isStrip?360:isMeme?365:415;
- const cellH=fullCapture?cellW*3/4:isStrip?292:isMeme?410:520;
+ const cellH=fullCapture?cellW*3/4:isStrip?292:520;
  const cols=isMeme?2:info.cols;
  const width=margin*2+cols*cellW+(cols-1)*gap;
  const height=Math.ceil(header+info.rows*cellH+(info.rows-1)*gap+footer);
@@ -47,7 +48,7 @@ const filterMap:Record<FilterName,string>={
 function drawPhoto(ctx:CanvasRenderingContext2D,img:HTMLImageElement,rect:{x:number;y:number;w:number;h:number},filter:FilterName,fullCapture=false){
  ctx.save();ctx.filter=filterMap[filter];
  if(filter==='pixel'){
-  // Match the 4:3 capture when pixelating the Plain grids.
+  // Keep the sampling canvas in the same ratio as the full-capture slots.
   const tiny=document.createElement('canvas');tiny.width=fullCapture?80:75;tiny.height=fullCapture?60:65;
   const t=tiny.getContext('2d')!;drawCover(t,img,{x:0,y:0,w:tiny.width,h:tiny.height});
   ctx.imageSmoothingEnabled=false;ctx.drawImage(tiny,rect.x,rect.y,rect.w,rect.h);
@@ -69,14 +70,14 @@ export async function renderComposition(canvas:HTMLCanvasElement,draft:Draft,sel
  const dark=['#3d3b4d','#24202c'].includes(draft.frameColor.toLowerCase());
  const ink=dark?'#fffaf5':'#65566c';
  const fullCapture=isFullCaptureLayout(draft.layout);
- const captionOffset=draft.layout==='plain-2x2'?65:fullCapture?80:44;
- const dateOffset=draft.layout==='plain-2x2'?110:fullCapture?128:75;
+ const captionOffset=hasCompactFooter(draft.layout)?65:fullCapture?80:44;
+ const dateOffset=hasCompactFooter(draft.layout)?110:fullCapture?128:75;
  for(let i=0;i<composition.frameRects.length;i++){
   const rect=composition.frameRects[i];const src=draft.shots[i];
   if(src){try{drawPhoto(ctx,await loadImage(src),rect,draft.filter,fullCapture);}catch{drawPlaceholder(ctx,rect,i);}}else drawPlaceholder(ctx,rect,i);
   if(draft.kind==='meme'){
    const memeRect=composition.memeRects[i];const memeSrc=draft.memeImages[i];
-   if(memeSrc){try{drawPhoto(ctx,await loadImage(memeSrc),memeRect,draft.filter);}catch{drawPlaceholder(ctx,memeRect,i);}}else drawPlaceholder(ctx,memeRect,i);
+   if(memeSrc){try{drawPhoto(ctx,await loadImage(memeSrc),memeRect,draft.filter,fullCapture);}catch{drawPlaceholder(ctx,memeRect,i);}}else drawPlaceholder(ctx,memeRect,i);
   }
  }
  // Stickers use canvas-relative coordinates so previews and exports match.
