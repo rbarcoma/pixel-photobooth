@@ -9,8 +9,7 @@ export function getComposition(layout:BoothLayout):Composition{
  const isMeme=layout.startsWith('meme-');
  const isStrip=!isMeme&&info.cols===1;
  const fullCapture=isFullCaptureLayout(layout);
- // The four-photo grid needs a taller footer to retain the portrait frame.
- const margin=isStrip?39:42, gap=isStrip?19:23, header=margin, footer=layout==='plain-2x2'?260:fullCapture?180:isStrip?105:128;
+ const margin=isStrip?39:42, gap=isStrip?19:23, header=margin, footer=layout==='plain-2x2'?150:fullCapture?180:isStrip?105:128;
  const cellW=isStrip?360:isMeme?365:415;
  const cellH=fullCapture?cellW*3/4:isStrip?292:isMeme?410:520;
  const cols=isMeme?2:info.cols;
@@ -70,7 +69,8 @@ export async function renderComposition(canvas:HTMLCanvasElement,draft:Draft,sel
  const dark=['#3d3b4d','#24202c'].includes(draft.frameColor.toLowerCase());
  const ink=dark?'#fffaf5':'#65566c';
  const fullCapture=isFullCaptureLayout(draft.layout);
- const footerShift=fullCapture?(composition.height-composition.footerY-180)/2:0;
+ const captionOffset=draft.layout==='plain-2x2'?65:fullCapture?80:44;
+ const dateOffset=draft.layout==='plain-2x2'?110:fullCapture?128:75;
  for(let i=0;i<composition.frameRects.length;i++){
   const rect=composition.frameRects[i];const src=draft.shots[i];
   if(src){try{drawPhoto(ctx,await loadImage(src),rect,draft.filter,fullCapture);}catch{drawPlaceholder(ctx,rect,i);}}else drawPlaceholder(ctx,rect,i);
@@ -83,8 +83,8 @@ export async function renderComposition(canvas:HTMLCanvasElement,draft:Draft,sel
  for(const sticker of draft.stickers)await drawSticker(ctx,sticker,composition,selectedId);
  ctx.textAlign='center';ctx.fillStyle=ink;ctx.font=`${fullCapture?'500 36':'18'}px ${BODY_FONT_FAMILY}`;
  const caption=(draft.caption??DEFAULT_CAPTION).trim();
- if((draft.showCaption??true)&&caption)ctx.fillText(caption,canvas.width/2,composition.footerY+(fullCapture?80+footerShift:44),canvas.width*.86);
- if(draft.showDate){const label=new Date(draft.dateTaken).toLocaleDateString('en-US',{month:'short',day:'2-digit',year:'numeric'}).toUpperCase();ctx.font=`${fullCapture?24:16}px ${BODY_FONT_FAMILY}`;ctx.fillText(label,canvas.width/2,composition.footerY+(fullCapture?128+footerShift:75));}
+ if((draft.showCaption??true)&&caption)ctx.fillText(caption,canvas.width/2,composition.footerY+captionOffset,canvas.width*.86);
+ if(draft.showDate){const label=new Date(draft.dateTaken).toLocaleDateString('en-US',{month:'short',day:'2-digit',year:'numeric'}).toUpperCase();ctx.font=`${fullCapture?24:16}px ${BODY_FONT_FAMILY}`;ctx.fillText(label,canvas.width/2,composition.footerY+dateOffset);}
 }
 async function drawSticker(ctx:CanvasRenderingContext2D,sticker:StickerOverlay,layout:Composition,selectedId?:string){
  try{

@@ -38,7 +38,7 @@ async function withCaptureCanvas(run:(temporary:RecordingCanvas[])=>Promise<void
 }
 const near=(actual:number,expected:number)=>assert.ok(Math.abs(actual-expected)<1e-8,`${actual} !== ${expected}`);
 
-const gridLayouts=[{id:'plain-2x2',count:4,height:948},{id:'plain-3x2',count:6,height:1202}] as const;
+const gridLayouts=[{id:'plain-2x2',count:4,height:838},{id:'plain-3x2',count:6,height:1202}] as const;
 
 test('all filters preserve the full 4:3 capture in both Plain grids',async()=>{
  await withCaptureCanvas(async temporary=>{
@@ -92,7 +92,7 @@ test('caption and date have separate space below the photos and obey their visib
     }
     assert.equal(texts.some(text=>text.text===draft.caption),showCaption);
     assert.equal(texts.some(text=>text.text==='DEC 04, 2026'),showDate);
-    if(showCaption&&showDate)assert.ok(texts[1].y-texts[0].y>=48);
+    if(showCaption&&showDate)assert.ok(texts[1].y-texts[0].y>=42);
    }
   }
  });

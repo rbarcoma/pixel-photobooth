@@ -17,7 +17,7 @@ const memePreviewImages:Partial<Record<BoothLayout,string[]>>={
 
 export function LayoutPreview({layout,kind,color='#ffd7e5',className='',maxHeight}:{layout:BoothLayout;kind:BoothKind;color?:string;className?:string;maxHeight?:number}){
  const info=getLayoutInfo(layout);const meme=kind==='meme';const composition=getComposition(layout);
- const footerOffset=isFullCaptureLayout(layout)?50+(composition.height-composition.footerY-180)/2:24;
+ const footerOffset=layout==='plain-2x2'?35:isFullCaptureLayout(layout)?50:24;
  const plainPhotos=plainPreviewPhotos[layout]??[];
  const memePhotos=(memePreviewImages[layout]??[]).map(id=>assets.memes.find(item=>item.id===id)!.src);
  const renderPhoto=(rect:Composition['frameRects'][number],src:string,key:string,memeCell=false)=><div key={key} className={'layout-preview-photo'+(memeCell?' meme-cell':'')} style={{left:`${rect.x/composition.width*100}%`,top:`${rect.y/composition.height*100}%`,width:`${rect.w/composition.width*100}%`,height:`${rect.h/composition.height*100}%`}}><img src={src} alt="" loading="lazy"/></div>;

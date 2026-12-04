@@ -25,10 +25,10 @@ test('Plain previews use all 19 supplied images exactly once across their photo 
  assert.equal(sources.length,19);
  assert.equal(new Set(sources).size,19);
 });
-test('Plain compositions are portrait and every photo fits inside the frame',()=>{
+test('Plain compositions retain their approved orientation and every photo fits inside the frame',()=>{
  for(const layout of plainLayouts){
   const composition=getComposition(layout.id);
-  assert.ok(composition.height>composition.width,layout.id);
+  assert.ok(layout.id==='plain-2x2'?composition.width>composition.height:composition.height>composition.width,layout.id);
   assert.equal(composition.frameRects.length,layout.count,layout.id);
   for(const rect of composition.frameRects){
    assert.ok(rect.x>=0&&rect.y>=0);
@@ -58,15 +58,15 @@ test('the other Plain layouts retain their existing dimensions',()=>{
   assert.equal(composition.height,height,layout);
  }
 });
-test('the four-photo Plain grid uses full 4:3 slots and keeps a portrait frame',()=>{
+test('the four-photo Plain grid uses full 4:3 slots and the approved compact footer',()=>{
  const composition=getComposition('plain-2x2');
  assert.equal(composition.width,937);
- assert.equal(composition.height,948);
+ assert.equal(composition.height,838);
  assert.equal(composition.frameRects.length,4);
  assert.equal(new Set(composition.frameRects.map(rect=>rect.x)).size,2);
  assert.equal(new Set(composition.frameRects.map(rect=>rect.y)).size,2);
  assert.ok(composition.frameRects.every(rect=>rect.w/rect.h===4/3));
- assert.equal(composition.height-composition.footerY,260);
+ assert.equal(composition.height-composition.footerY,150);
  assert.equal(createDraft('plain','plain-2x2').shots.length,4);
 });
 
