@@ -51,12 +51,23 @@ test('the six-photo grid retains six capture slots in two columns and three rows
 });
 test('the other Plain layouts retain their existing dimensions',()=>{
  for(const [layout,width,height] of [
-  ['plain-2',438,747],['plain-3',438,1058],['plain-4',438,1369],['plain-2x2',937,1233],
+  ['plain-2',438,747],['plain-3',438,1058],['plain-4',438,1369],
  ] as const){
   const composition=getComposition(layout);
   assert.equal(composition.width,width,layout);
   assert.equal(composition.height,height,layout);
  }
+});
+test('the four-photo Plain grid uses full 4:3 slots and keeps a portrait frame',()=>{
+ const composition=getComposition('plain-2x2');
+ assert.equal(composition.width,937);
+ assert.equal(composition.height,948);
+ assert.equal(composition.frameRects.length,4);
+ assert.equal(new Set(composition.frameRects.map(rect=>rect.x)).size,2);
+ assert.equal(new Set(composition.frameRects.map(rect=>rect.y)).size,2);
+ assert.ok(composition.frameRects.every(rect=>rect.w/rect.h===4/3));
+ assert.equal(composition.height-composition.footerY,260);
+ assert.equal(createDraft('plain','plain-2x2').shots.length,4);
 });
 
 test('Meme previews show every photo/meme pair for 2x2, 3x2 and 4x2',()=>{

@@ -3,12 +3,14 @@ import {DEFAULT_CAPTION,getLayoutInfo} from './types';
 import {BODY_FONT_FAMILY,loadBodyFont} from './fonts';
 
 export interface Composition {width:number;height:number;frameRects:{x:number;y:number;w:number;h:number}[];memeRects:{x:number;y:number;w:number;h:number}[];footerY:number;}
+export const isFullCaptureLayout=(layout:BoothLayout)=>layout==='plain-2x2'||layout==='plain-3x2';
 export function getComposition(layout:BoothLayout):Composition{
  const info=getLayoutInfo(layout);
  const isMeme=layout.startsWith('meme-');
  const isStrip=!isMeme&&info.cols===1;
- const fullCapture=layout==='plain-3x2';
- const margin=isStrip?39:42, gap=isStrip?19:23, header=margin, footer=fullCapture?180:isStrip?105:128;
+ const fullCapture=isFullCaptureLayout(layout);
+ // The four-photo grid needs a taller footer to retain the portrait frame.
+ const margin=isStrip?39:42, gap=isStrip?19:23, header=margin, footer=layout==='plain-2x2'?260:fullCapture?180:isStrip?105:128;
  const cellW=isStrip?360:isMeme?365:415;
  const cellH=fullCapture?cellW*3/4:isStrip?292:isMeme?410:520;
  const cols=isMeme?2:info.cols;
@@ -46,7 +48,7 @@ const filterMap:Record<FilterName,string>={
 function drawPhoto(ctx:CanvasRenderingContext2D,img:HTMLImageElement,rect:{x:number;y:number;w:number;h:number},filter:FilterName,fullCapture=false){
  ctx.save();ctx.filter=filterMap[filter];
  if(filter==='pixel'){
-  // Match the 4:3 capture when pixelating the six-photo Plain layout.
+  // Match the 4:3 capture when pixelating the Plain grids.
   const tiny=document.createElement('canvas');tiny.width=fullCapture?80:75;tiny.height=fullCapture?60:65;
   const t=tiny.getContext('2d')!;drawCover(t,img,{x:0,y:0,w:tiny.width,h:tiny.height});
   ctx.imageSmoothingEnabled=false;ctx.drawImage(tiny,rect.x,rect.y,rect.w,rect.h);
@@ -67,7 +69,8 @@ export async function renderComposition(canvas:HTMLCanvasElement,draft:Draft,sel
  ctx.fillStyle=draft.frameColor;ctx.fillRect(0,0,canvas.width,canvas.height);
  const dark=['#3d3b4d','#24202c'].includes(draft.frameColor.toLowerCase());
  const ink=dark?'#fffaf5':'#65566c';
- const fullCapture=draft.layout==='plain-3x2';
+ const fullCapture=isFullCaptureLayout(draft.layout);
+ const footerShift=fullCapture?(composition.height-composition.footerY-180)/2:0;
  for(let i=0;i<composition.frameRects.length;i++){
   const rect=composition.frameRects[i];const src=draft.shots[i];
   if(src){try{drawPhoto(ctx,await loadImage(src),rect,draft.filter,fullCapture);}catch{drawPlaceholder(ctx,rect,i);}}else drawPlaceholder(ctx,rect,i);
@@ -80,8 +83,8 @@ export async function renderComposition(canvas:HTMLCanvasElement,draft:Draft,sel
  for(const sticker of draft.stickers)await drawSticker(ctx,sticker,composition,selectedId);
  ctx.textAlign='center';ctx.fillStyle=ink;ctx.font=`${fullCapture?'500 36':'18'}px ${BODY_FONT_FAMILY}`;
  const caption=(draft.caption??DEFAULT_CAPTION).trim();
- if((draft.showCaption??true)&&caption)ctx.fillText(caption,canvas.width/2,composition.footerY+(fullCapture?80:44),canvas.width*.86);
- if(draft.showDate){const label=new Date(draft.dateTaken).toLocaleDateString('en-US',{month:'short',day:'2-digit',year:'numeric'}).toUpperCase();ctx.font=`${fullCapture?24:16}px ${BODY_FONT_FAMILY}`;ctx.fillText(label,canvas.width/2,composition.footerY+(fullCapture?128:75));}
+ if((draft.showCaption??true)&&caption)ctx.fillText(caption,canvas.width/2,composition.footerY+(fullCapture?80+footerShift:44),canvas.width*.86);
+ if(draft.showDate){const label=new Date(draft.dateTaken).toLocaleDateString('en-US',{month:'short',day:'2-digit',year:'numeric'}).toUpperCase();ctx.font=`${fullCapture?24:16}px ${BODY_FONT_FAMILY}`;ctx.fillText(label,canvas.width/2,composition.footerY+(fullCapture?128+footerShift:75));}
 }
 async function drawSticker(ctx:CanvasRenderingContext2D,sticker:StickerOverlay,layout:Composition,selectedId?:string){
  try{
