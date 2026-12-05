@@ -1,4 +1,4 @@
-import {getLayoutInfo,type BoothLayout,type BoothKind} from '../lib/types';
+import {DEFAULT_CAPTION,getLayoutInfo,type BoothLayout,type BoothKind} from '../lib/types';
 import {assets} from '../generated/assets';
 import {getComposition,isFullCaptureLayout,hasCompactFooter,type Composition} from '../lib/compositor';
 
@@ -31,6 +31,6 @@ export function LayoutPreview({layout,kind,color='#ffd7e5',className='',maxHeigh
    renderPhoto(rect,meme?memePhotos[index*2]:`/assets/plain-previews/${plainPhotos[index]}`,`photo-${index}`),
    meme?renderPhoto(composition.memeRects[index],memePhotos[index*2+1],`meme-${index}`,true):null,
   ])}
-  <div className="layout-preview-footer" style={{top:`${(composition.footerY+footerOffset)/composition.height*100}%`}}>good times</div>
+  <div className="layout-preview-footer" style={{top:`${(composition.footerY+footerOffset)/composition.height*100}%`}}>{DEFAULT_CAPTION}</div>
  </div>;
 }

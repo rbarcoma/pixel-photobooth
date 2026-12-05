@@ -1,10 +1,11 @@
 import type {Draft,BoothLayout,FilterName,StickerOverlay} from './types';
 import {DEFAULT_CAPTION,getLayoutInfo} from './types';
-import {BODY_FONT_FAMILY,loadBodyFont} from './fonts';
+import {BODY_FONT_FAMILY,PIXEL_FONT_FAMILY,getFrameFontSizes,loadBodyFont,loadPixelFont} from './fonts';
 
 export interface Composition {width:number;height:number;frameRects:{x:number;y:number;w:number;h:number}[];memeRects:{x:number;y:number;w:number;h:number}[];footerY:number;}
 export const isFullCaptureLayout=(layout:BoothLayout)=>layout==='plain-2x2'||layout==='plain-3x2'||layout.startsWith('meme-');
 export const hasCompactFooter=(layout:BoothLayout)=>layout==='plain-2x2'||layout.startsWith('meme-');
+export const getFrameTextColor=(frameColor:string)=>['#3d3b4d','#24202c'].includes(frameColor.toLowerCase())?'#fffaf5':'#8a7286';
 export function getComposition(layout:BoothLayout):Composition{
  const info=getLayoutInfo(layout);
  const isMeme=layout.startsWith('meme-');
@@ -61,14 +62,13 @@ function drawPlaceholder(ctx:CanvasRenderingContext2D,rect:{x:number;y:number;w:
  ctx.fillStyle='#afa2ab';ctx.textAlign='center';ctx.font=`18px ${BODY_FONT_FAMILY}`;ctx.fillText(`PHOTO ${index+1}`,rect.x+rect.w/2,rect.y+rect.h/2+42);
 }
 export async function renderComposition(canvas:HTMLCanvasElement,draft:Draft,selectedId?:string){
- await loadBodyFont();
+ await Promise.all([loadBodyFont(),loadPixelFont()]);
  const composition=getComposition(draft.layout);
  canvas.width=composition.width;canvas.height=composition.height;
  const ctx=canvas.getContext('2d');if(!ctx)throw Error('Canvas is not available.');
  ctx.clearRect(0,0,canvas.width,canvas.height);
  ctx.fillStyle=draft.frameColor;ctx.fillRect(0,0,canvas.width,canvas.height);
- const dark=['#3d3b4d','#24202c'].includes(draft.frameColor.toLowerCase());
- const ink=dark?'#fffaf5':'#65566c';
+ const ink=getFrameTextColor(draft.frameColor);
  const fullCapture=isFullCaptureLayout(draft.layout);
  const captionOffset=hasCompactFooter(draft.layout)?65:fullCapture?80:44;
  const dateOffset=hasCompactFooter(draft.layout)?110:fullCapture?128:75;
@@ -82,10 +82,12 @@ export async function renderComposition(canvas:HTMLCanvasElement,draft:Draft,sel
  }
  // Stickers use canvas-relative coordinates so previews and exports match.
  for(const sticker of draft.stickers)await drawSticker(ctx,sticker,composition,selectedId);
- ctx.textAlign='center';ctx.fillStyle=ink;ctx.font=`${fullCapture?'500 36':'18'}px ${BODY_FONT_FAMILY}`;
+ const fontSizes=getFrameFontSizes(composition.width);
+ ctx.save();ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillStyle=ink;ctx.font=`${fontSizes.caption}px ${PIXEL_FONT_FAMILY}`;
  const caption=(draft.caption??DEFAULT_CAPTION).trim();
  if((draft.showCaption??true)&&caption)ctx.fillText(caption,canvas.width/2,composition.footerY+captionOffset,canvas.width*.86);
- if(draft.showDate){const label=new Date(draft.dateTaken).toLocaleDateString('en-US',{month:'short',day:'2-digit',year:'numeric'}).toUpperCase();ctx.font=`${fullCapture?24:16}px ${BODY_FONT_FAMILY}`;ctx.fillText(label,canvas.width/2,composition.footerY+dateOffset);}
+ if(draft.showDate){const label=new Date(draft.dateTaken).toLocaleDateString('en-US',{month:'short',day:'2-digit',year:'numeric'}).toUpperCase();ctx.font=`${fontSizes.date}px ${BODY_FONT_FAMILY}`;ctx.fillText(label,canvas.width/2,composition.footerY+dateOffset);}
+ ctx.restore();
 }
 async function drawSticker(ctx:CanvasRenderingContext2D,sticker:StickerOverlay,layout:Composition,selectedId?:string){
  try{

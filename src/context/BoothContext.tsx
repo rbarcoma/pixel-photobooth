@@ -1,7 +1,7 @@
 import {createContext,useCallback,useContext,useMemo,useState,type PropsWithChildren} from 'react';
-import {createDraft,getLayoutInfo,type BoothKind,type BoothLayout,type Draft} from '../lib/types';
+import {createDraft,getLayoutInfo,restartCaptureSession,type BoothKind,type BoothLayout,type Draft} from '../lib/types';
 import {assets} from '../generated/assets';
-type BoothContextValue = {draft:Draft; update:(fn:(current:Draft)=>Draft)=>void; selectLayout:(kind:BoothKind,layout:BoothLayout)=>void; reset:()=>void; setShot:(slot:number,src:string)=>void;};
+type BoothContextValue = {draft:Draft; update:(fn:(current:Draft)=>Draft)=>void; selectLayout:(kind:BoothKind,layout:BoothLayout)=>void; reset:()=>void; restartSession:()=>void; setShot:(slot:number,src:string)=>void;};
 const Context=createContext<BoothContextValue|null>(null);
 export function BoothProvider({children}:PropsWithChildren){
  const [draft,setDraft]=useState<Draft>(()=>createDraft());
@@ -13,8 +13,9 @@ export function BoothProvider({children}:PropsWithChildren){
   setDraft(next);
  },[]);
  const reset=useCallback(()=>setDraft(createDraft()),[]);
+ const restartSession=useCallback(()=>setDraft(current=>restartCaptureSession(current)),[]);
  const setShot=useCallback((slot:number,src:string)=>setDraft(current=>({...current,dateTaken:current.shots.some(Boolean)?current.dateTaken:new Date().toISOString(),shots:current.shots.map((value,index)=>index===slot?src:value)})),[]);
- const value=useMemo(()=>({draft,update,selectLayout,reset,setShot}),[draft,update,selectLayout,reset,setShot]);
+ const value=useMemo(()=>({draft,update,selectLayout,reset,restartSession,setShot}),[draft,update,selectLayout,reset,restartSession,setShot]);
  return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 export function useBooth(){const value=useContext(Context);if(!value)throw Error('BoothProvider is missing');return value;}

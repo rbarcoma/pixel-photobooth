@@ -1,6 +1,6 @@
 import {useEffect,useId,useRef,useState} from 'react';
 import {Link} from 'react-router-dom';
-import {Check,Download,Heart,Printer,Share,X} from 'reicon-react';
+import {Check,Download,Heart,Printer,Refresh,Share,X} from 'reicon-react';
 
 export interface ExportResult {
  kind:'png'|'gif'|'print'|'share'|'gallery';
@@ -14,10 +14,11 @@ const messages={
  gallery:{label:'SHARED TO GALLERY',title:'Your moment belongs here',text:'Your creation has been saved to the shared gallery. A new memory for everyone to enjoy.',icon:Heart},
 };
 
-export default function ExportConfirmation({result,onClose}:{result:ExportResult;onClose:()=>void}){
+export default function ExportConfirmation({result,onClose,onRestart}:{result:ExportResult;onClose:()=>void;onRestart:()=>void}){
  const dialog=useRef<HTMLDialogElement>(null);const titleId=useId();const descriptionId=useId();
  const [preview,setPreview]=useState(typeof result.preview==='string'?result.preview:'');
  const message=messages[result.kind];const Icon=message.icon;
+ const downloaded=result.kind==='png'||result.kind==='gif';
  useEffect(()=>{
   const element=dialog.current!;element.showModal();
   element.querySelector<HTMLButtonElement>('[data-confirmation-primary]')?.focus({preventScroll:true});
@@ -40,8 +41,9 @@ export default function ExportConfirmation({result,onClose}:{result:ExportResult
     <span><Icon size={15} aria-hidden="true"/> MADE WITH PIXBOOTH</span>
    </div>
    <div className="export-confirmation-actions">
+    {downloaded&&<button type="button" className="btn btn-primary" data-confirmation-primary onClick={onRestart}><Refresh size={17} aria-hidden="true"/> Start new session</button>}
     {result.kind==='gallery'&&<Link to="/gallery" className="btn btn-primary" onClick={onClose}>View gallery</Link>}
-    <button type="button" className={'btn '+(result.kind==='gallery'?'btn-outline':'btn-primary')} data-confirmation-primary onClick={onClose}>Keep decorating</button>
+    <button type="button" className={'btn '+(downloaded||result.kind==='gallery'?'btn-outline':'btn-primary')} data-confirmation-primary={downloaded?undefined:true} onClick={onClose}>Keep decorating</button>
    </div>
    <small>A little moment, forever yours.</small>
   </div>

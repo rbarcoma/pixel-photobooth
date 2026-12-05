@@ -1,16 +1,18 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {getComposition,renderComposition} from '../src/lib/compositor';
-import {createDraft,filters} from '../src/lib/types';
+import {createServer} from 'vite';
+import {DEFAULT_CAPTION,createDraft,filters,plainLayouts,memeLayouts} from '../src/lib/types';
 
 class RecordingContext {
  font='';filter='';fillStyle='';textAlign='';imageSmoothingEnabled=true;
  images:{source:{width:number;height:number};x:number;y:number;w:number;h:number}[]=[];
- texts:{text:string;x:number;y:number;font:string}[]=[];
+ texts:{text:string;x:number;y:number;font:string;color:string}[]=[];
  save(){} restore(){} beginPath(){} clip(){}
  rect(){} translate(){} scale(){} clearRect(){} fillRect(){}
  drawImage(source:{width:number;height:number},x:number,y:number,w:number,h:number){this.images.push({source,x,y,w,h});}
- fillText(text:string,x:number,y:number){this.texts.push({text,x,y,font:this.font});}
+ fillText(text:string,x:number,y:number){this.texts.push({text,x,y,font:this.font,color:this.fillStyle});}
+ getImageData(_x:number,_y:number,width:number,height:number){return {data:new Uint8ClampedArray(width*height*4).fill(255)};}
 }
 class RecordingCanvas {
  width=0;height=0;
@@ -110,6 +112,91 @@ test('caption and date have separate space below the photos and obey their visib
     assert.equal(texts.some(text=>text.text==='DEC 04, 2026'),showDate);
     if(showCaption&&showDate)assert.ok(texts[1].y-texts[0].y>=42);
    }
+  }
+ });
+});
+
+test('every layout defaults to PIXBOOTH and keeps proportional Arcade Classic captions with matching date ink',async()=>{
+ assert.equal(DEFAULT_CAPTION,'PIXBOOTH');
+ await withCaptureCanvas(async()=>{
+  for(const layout of [...plainLayouts,...memeLayouts]){
+   const draft=createDraft(layout.id.startsWith('meme-')?'meme':'plain',layout.id);
+   assert.equal(draft.caption,'PIXBOOTH',layout.id);
+   draft.shots=draft.shots.map((_,index)=>`full-capture-fixture-${index}`);
+   if(draft.kind==='meme')draft.memeImages=draft.shots.map((_,index)=>`full-capture-meme-fixture-${index}`);
+   draft.dateTaken='2026-12-05T04:00:00Z';
+   for(const caption of [DEFAULT_CAPTION,'MY LITTLE MOMENTS','keep smiling']){
+    draft.caption=caption;
+    for(const frameColor of ['#ffd7e5','#3d3b4d']){
+     draft.frameColor=frameColor;
+     const canvas=new RecordingCanvas();
+     await renderComposition(canvas as unknown as HTMLCanvasElement,draft);
+     const [captionText,date]=canvas.context.texts;
+     assert.equal(canvas.context.texts.length,2);
+     assert.equal(captionText.text,caption);
+     assert.ok(captionText.font.includes('"Arcade Classic"'),layout.id);
+     near(Number.parseFloat(captionText.font)/canvas.width,32/438);
+     assert.equal(date.text,'DEC 05, 2026');
+     assert.ok(date.font.includes('"DM Sans"'),'date retains its normal font');
+     near(Number.parseFloat(date.font)/canvas.width,16/438);
+     assert.equal(captionText.color,date.color,'caption and date share the exact same ink');
+     assert.equal(date.color,frameColor==='#3d3b4d'?'#fffaf5':'#8a7286');
+    }
+   }
+   draft.caption='';
+   const canvas=new RecordingCanvas();
+   await renderComposition(canvas as unknown as HTMLCanvasElement,draft);
+   assert.deepEqual(canvas.context.texts.map(text=>text.text),['DEC 05, 2026'],'blank custom text stays hidden');
+  }
+ });
+});
+
+test('GIF exports use the default and custom Arcade Classic caption style',async()=>{
+ // Load the browser encoder through Vite, which resolves gifenc's ESM entry.
+ const vite=await createServer({configFile:false,logLevel:'silent',server:{middlewareMode:true,hmr:false,watch:null},ssr:{noExternal:['gifenc']}});
+ try{
+  const {makeSessionGif}=await vite.ssrLoadModule('/src/lib/gif.ts');
+  await withCaptureCanvas(async temporary=>{
+   const draft=createDraft();
+   for(const caption of [DEFAULT_CAPTION,'MY LITTLE MOMENTS']){
+    draft.caption=caption;
+    for(const frameColor of ['#ffd7e5','#3d3b4d']){
+     draft.frameColor=frameColor;temporary.length=0;
+     const gif=await makeSessionGif(draft);
+     assert.equal(gif.type,'image/gif');
+     assert.equal(new TextDecoder().decode((await gif.arrayBuffer()).slice(0,6)),'GIF89a');
+     const text=temporary[0].context.texts[0];
+     assert.equal(text.text,caption);
+     assert.ok(text.font.includes('"Arcade Classic"'));
+     near(Number.parseFloat(text.font)/temporary[0].width,32/438);
+     assert.equal(text.color,frameColor==='#3d3b4d'?'#fffaf5':'#8a7286');
+    }
+   }
+  });
+ }finally{await vite.close();}
+});
+
+test('switching between strips, 2x2 and 3x2 repeatedly never carries a smaller caption size forward',async()=>{
+ await withCaptureCanvas(async()=>{
+  const canvas=new RecordingCanvas();
+  const sequence=['plain-3','meme-2x2','plain-3x2','plain-2x2','meme-3x2','plain-3','meme-2x2','meme-4x2','plain-3x2','plain-2x2','plain-3'] as const;
+  const rendered=new Map<string,{caption:number;date:number}>();
+  for(const layout of sequence){
+   const draft=createDraft(layout.startsWith('meme-')?'meme':'plain',layout);
+   draft.shots=draft.shots.map((_,index)=>`full-capture-fixture-${index}`);
+   if(draft.kind==='meme')draft.memeImages=draft.shots.map((_,index)=>`full-capture-meme-fixture-${index}`);
+   canvas.context.font='8px serif';canvas.context.texts.length=0;
+   await renderComposition(canvas as unknown as HTMLCanvasElement,draft);
+   const [caption,date]=canvas.context.texts;
+   const sizes={caption:Number.parseFloat(caption.font),date:Number.parseFloat(date.font)};
+   near(sizes.caption/canvas.width,32/438);
+   near(sizes.date/canvas.width,16/438);
+   if(rendered.has(layout))assert.deepEqual(sizes,rendered.get(layout),layout);
+   rendered.set(layout,sizes);
+   // Arcade Classic's actual capital glyphs fit inside the existing footer at this scale.
+   assert.ok(caption.y-sizes.caption*.563>getComposition(layout).footerY);
+   assert.ok(caption.y<date.y-sizes.date*.7);
+   assert.ok(date.y<canvas.height-20);
   }
  });
 });
